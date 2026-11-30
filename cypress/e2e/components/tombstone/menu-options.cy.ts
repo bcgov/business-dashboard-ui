@@ -56,8 +56,7 @@ context('Business tombstone - action buttons in the dropdown menu', () => {
       button: 'requestAgmLocationChange',
       label: 'Request AGM Location Change',
       url: '**/**/agm-location-chg?**filingId=0**'
-    },
-    { button: 'amalgamate', label: 'Amalgamate', url: '**/**/amalgamation-selection?**' }
+    }
   ]
   menuActions.forEach(({ button, label, url }) => {
     it(`Verify the "${label}" action button in the dropdown menu`, () => {
@@ -133,6 +132,26 @@ context('Business tombstone - action buttons in the dropdown menu', () => {
 
     cy.get('[data-cy="dissolution-button"]').click()
     cy.wait(['@fileDissolution'])// Cypress doesn't like to wait for CORS urls .wait('@goToDissolution')
+  })
+
+  it('Verify the amalgamate button works for a BEN company', () => {
+    cy.intercept('GET', '**/**/amalgamation-selection?**', EXTERNAL_PAGE).as('goToAmalgamation')
+
+    cy.visitBusinessDashFor('businessInfo/ben/active.json')
+      .get('[data-cy="button.moreActions"]')
+      .click()
+      .find('[data-cy="button.amalgamate"]')
+      .should('have.text', 'Amalgamate')
+      .click()
+      .get('[data-cy="bcros-dialog-confirmAmalgamation"]')
+      .find('[data-cy="bcros-dialog-title"]')
+      .should('have.text', 'Amalgamation')
+
+    cy.get('[data-cy="amalgamation-button"]').click()
+
+    cy.wait('@goToAmalgamation')
+      .its('request.url')
+      .should('include', '/BC0871427/amalgamation-selection')
   })
 
   it('shows the Annual Report Reminders dialog', () => {

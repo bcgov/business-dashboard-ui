@@ -73,7 +73,8 @@
       "refresh": "Refresh",
       "goBack": "Go Back",
       "logIn": "Log In",
-      "deleteDraft": "Delete Draft"
+      "deleteDraft": "Delete Draft",
+      "continueAmalgamation": "Continue with Amalgamation"
     },
     "header": {
       "createAccount": "Create account",
@@ -565,6 +566,7 @@
       "from": "From"
     },
     "dialog": {
+      "amalgamation": "Amalgamation",
       "error": {
         "access": "Business Dashboard Access Denied",
         "default": "Business Dashboard Unavailable"
