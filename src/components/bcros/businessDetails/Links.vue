@@ -265,7 +265,7 @@ const contacts = getContactInfo('registries')
       name="confirmAmalgamation"
       :display="isAmalgamationDialogOpen"
       :options="{
-        title: 'Amalgamation',
+        title: $t('title.dialog.amalgamation'),
         text: '',
         hideClose: false,
         buttons: [],
@@ -299,7 +299,7 @@ const contacts = getContactInfo('registries')
             data-cy="amalgamation-button"
             @click="continueAmalgamation"
           >
-            Continue with Amalgamation
+            {{ $t('button.dialog.continueAmalgamation') }}
             <UIcon name="i-mdi-chevron-right" class="text-xl" />
           </UButton>
         </div>
