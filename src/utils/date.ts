@@ -83,9 +83,11 @@ export function apiToDate (dateTimeString: ApiDateTimeUtc): Date {
 
 /**
  * Converts a date string (YYYY-MM-DD) to the format of "Month Day, Year".
+ * @param longMonth whether to show the long month name (eg, November vs Nov)
  * @example "2020-01-01" -> "Jan 1, 2020"
+ * @example "2025-11-11", true -> "November 11, 2025"
  */
-export function formatToMonthDayYear (dateStr: IsoDatePacific): string {
+export function formatToMonthDayYear (dateStr: IsoDatePacific, longMonth = false): string {
   // safety checks
   if (!dateStr) {
     return null
@@ -102,7 +104,7 @@ export function formatToMonthDayYear (dateStr: IsoDatePacific): string {
   }
   ;
 
-  return dateToString(date, 'MMM D, YYYY')
+  return dateToString(date, longMonth ? 'MMMM D, YYYY' : 'MMM D, YYYY')
 }
 
 /** Whether the subject date string is in the future. */
