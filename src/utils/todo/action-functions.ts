@@ -4,6 +4,11 @@ import { CorpTypeCd, FilingTypes } from '@bcrs-shared-components/enums'
 import { LDFlags } from '~/enums/ld-flags'
 import { isNewFeatureEnabled } from '~/utils/feature-flags'
 
+/** True when court orders for the current business are filed in the Corps UI (BC corporations only). */
+export const isCourtOrderMigrated = (): boolean => {
+  return useBcrosBusiness().isBaseCompany && isNewFeatureEnabled('migrated-court-order')
+}
+
 /** Files a new filing (todo item). */
 export const doFileNow = (item: TodoItemI) => {
   const business = useBcrosBusiness()
@@ -169,6 +174,14 @@ export const doResumeFiling = (item: TodoItemI): void => {
       navigateFn = goToFilingsUI
       path = `/${currentBusinessIdentifier}/continuation-out`
       params = { filingId: item.filingId.toString() }
+      break
+
+    case FilingTypes.COURT_ORDER:
+      // court order drafts only exist in the Corps UI (legacy Filings UI never saves one)
+      if (isCourtOrderMigrated()) {
+        navigateFn = goToBusinessCorpsUI
+        path = `/court-order/${currentBusinessIdentifier}/${item.filingId.toString()}`
+      }
       break
 
     case FilingTypes.CORRECTION: {

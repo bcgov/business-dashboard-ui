@@ -153,6 +153,8 @@ const showDeleteOnly = (todoItem: TodoItemI): boolean => {
     case FilingTypes.ALTERATION:
     case FilingTypes.DISSOLUTION:
       return filingSubType === FilingSubTypeE.DISSOLUTION_ADMINISTRATIVE
+    case FilingTypes.COURT_ORDER:
+      return !actionFunctions.isCourtOrderMigrated()
     case FilingTypes.SPECIAL_RESOLUTION:
       return (
         business && !business.currentBusiness.goodStanding
