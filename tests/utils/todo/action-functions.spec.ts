@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { FilingTypes } from '@bcrs-shared-components/enums'
 
-import { doResumeFiling } from '~/utils/todo/action-functions'
+import { doFileNow, doResumeFiling } from '~/utils/todo/action-functions'
 import { useBcrosBusiness } from '~/stores/business'
 import { useBcrosLaunchdarkly } from '~/stores/launchdarkly'
 import { LDFlags } from '~/enums/ld-flags'
@@ -223,5 +223,49 @@ describe('doResumeFiling', () => {
       expect(mockGoToEditUI).toHaveBeenCalledWith('/CP1234567/correction/', { 'correction-id': '123' })
       expect(mockGoToBusinessCorpsUI).not.toHaveBeenCalled()
     })
+  })
+})
+
+describe('doFileNow', () => {
+  const arTodo = { name: FilingTypes.ANNUAL_REPORT, ARFilingYear: 2026 } as TodoItemI
+
+  const setup = (legalType: string, features: string) => {
+    setActivePinia(createPinia())
+    useBcrosBusiness().currentBusiness = { identifier: 'BC1234567', legalType } as any
+    const launchdarkly = useBcrosLaunchdarkly()
+    vi.spyOn(launchdarkly, 'getFeatureFlag').mockReturnValue(undefined)
+    vi.spyOn(launchdarkly, 'getStoredFlag').mockImplementation((flag: string) =>
+      flag === LDFlags.EnableNewFeature ? features : [])
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('files the AR in the Filings UI when the migration flag is off', () => {
+    setup('BC', '')
+
+    doFileNow(arTodo)
+
+    expect(mockGoToFilingsUI).toHaveBeenCalledWith('/BC1234567/annual-report', { filingId: '0', arFilingYear: '2026' })
+    expect(mockGoToBusinessCorpsUI).not.toHaveBeenCalled()
+  })
+
+  it('files the AR in the Corps UI for a corp when the migration flag is on', () => {
+    setup('BEN', 'migrated-court-order,migrated-annual-report')
+
+    doFileNow(arTodo)
+
+    expect(mockGoToBusinessCorpsUI).toHaveBeenCalledWith('/annual-report/BC1234567')
+    expect(mockGoToFilingsUI).not.toHaveBeenCalled()
+  })
+
+  it('keeps a non corp in the Filings UI even when the migration flag is on', () => {
+    setup('CP', 'migrated-annual-report')
+
+    doFileNow(arTodo)
+
+    expect(mockGoToFilingsUI).toHaveBeenCalledWith('/BC1234567/annual-report', { filingId: '0', arFilingYear: '2026' })
+    expect(mockGoToBusinessCorpsUI).not.toHaveBeenCalled()
   })
 })

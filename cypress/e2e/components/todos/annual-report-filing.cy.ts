@@ -56,4 +56,18 @@ context('TODOs -> Annual Report Todo Task', () => {
         })
     })
   })
+
+  it('Annual report to-do goes to the Corps UI when the migration flag is on', () => {
+    cy.setLdFlags({ 'enable-new-feature': 'migrated-annual-report' })
+    cy.visitBusinessDashFor('businessInfo/ben/active.json', undefined, false, false, 'taskAR.json')
+
+    cy.intercept('GET', '**/annual-report/**').as('getCorpsAnnualReport')
+    cy.get('[data-cy="todo-checkbox"]').click()
+    cy.get('[data-cy="todoItemActions-annualReport"]').find('button')
+      .click()
+      .wait('@getCorpsAnnualReport')
+      .its('request.url')
+      .should('include', '/annual-report/BC0871427?')
+      .should('not.include', 'arFilingYear')
+  })
 })

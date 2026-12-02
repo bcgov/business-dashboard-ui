@@ -10,6 +10,11 @@ export const doFileNow = (item: TodoItemI) => {
   const { goToEditUI, goToFilingsUI, goToBusinessCorpsUI } = useBcrosNavigate()
   switch (item.name) {
     case FilingTypes.ANNUAL_REPORT: {
+      if (business.isBaseCompany && isNewFeatureEnabled('migrated-annual-report')) {
+        // the Corps UI always files the next AR due, so no filing id or year is passed
+        goToBusinessCorpsUI(`/annual-report/${business.currentBusiness.identifier}`)
+        break
+      }
       // file the subject Annual Report
       const path = `/${business.currentBusiness.identifier}/annual-report`
       const param = { filingId: '0', arFilingYear: item.ARFilingYear.toString() }
