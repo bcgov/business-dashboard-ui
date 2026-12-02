@@ -4,23 +4,36 @@ import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { FilingTypes } from '@bcrs-shared-components/enums'
 
 import { doFileNow, doResumeFiling } from '~/utils/todo/action-functions'
+import { addActionButton } from '~/utils/todo/task-filing/button-loader'
+import { AuthorizedActionsE } from '~/enums/authorized-actions-e'
 import { useBcrosBusiness } from '~/stores/business'
 import { useBcrosLaunchdarkly } from '~/stores/launchdarkly'
 import { LDFlags } from '~/enums/ld-flags'
 
 const {
+  mockAuthorizedActions,
   mockGoToFilingsUI,
   mockGoToBusinessCorpsUI,
   mockGoToEditUI,
   mockGoToCreateUI,
   mockGoToPersonRolesUI
 } = vi.hoisted(() => ({
+  mockAuthorizedActions: { value: [] as string[] },
   mockGoToFilingsUI: vi.fn(),
   mockGoToBusinessCorpsUI: vi.fn(),
   mockGoToEditUI: vi.fn(),
   mockGoToCreateUI: vi.fn(),
   mockGoToPersonRolesUI: vi.fn()
 }))
+
+// overrides the per-call useBcrosAccount mock from tests/setup.ts so authorized actions are shared
+mockNuxtImport('useBcrosAccount', () => {
+  return () => ({
+    getAuthorizedActions: () => mockAuthorizedActions.value,
+    verifyAccountAuthorizations: () => Promise.resolve(true),
+    currentAccount: { id: 1 }
+  })
+})
 
 // overrides the partial useBcrosNavigate mock from tests/setup.ts
 mockNuxtImport('useBcrosNavigate', () => {
@@ -222,6 +235,83 @@ describe('doResumeFiling', () => {
 
       expect(mockGoToEditUI).toHaveBeenCalledWith('/CP1234567/correction/', { 'correction-id': '123' })
       expect(mockGoToBusinessCorpsUI).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('court order', () => {
+    const expectNoNavigation = () => {
+      [mockGoToFilingsUI, mockGoToBusinessCorpsUI, mockGoToEditUI, mockGoToCreateUI, mockGoToPersonRolesUI]
+        .forEach(mock => expect(mock).not.toHaveBeenCalled())
+    }
+
+    beforeEach(() => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+    })
+
+    it('resumes a base company in the Corps UI with the draft id in the path', () => {
+      setNewFeatures(['migrated-court-order'])
+      setBusiness('BC1234567', 'BC')
+
+      doResumeFiling(todoItem(FilingTypes.COURT_ORDER))
+
+      expect(mockGoToBusinessCorpsUI).toHaveBeenCalledWith('/court-order/BC1234567/123', undefined)
+    })
+
+    it('does not navigate when the migration flag is off', () => {
+      setBusiness('BC1234567', 'BC')
+
+      doResumeFiling(todoItem(FilingTypes.COURT_ORDER))
+
+      expectNoNavigation()
+    })
+
+    it('does not navigate for a coop', () => {
+      setNewFeatures(['migrated-court-order'])
+      setBusiness('CP1234567', 'CP')
+
+      doResumeFiling(todoItem(FilingTypes.COURT_ORDER))
+
+      expectNoNavigation()
+    })
+
+    describe('draft todo button', () => {
+      const draftButton = () => {
+        const item = { name: FilingTypes.COURT_ORDER, status: 'DRAFT', filingId: 123, enabled: true } as any
+        addActionButton(item)
+        return item.actionButton
+      }
+
+      beforeEach(() => {
+        mockAuthorizedActions.value = [AuthorizedActionsE.COURT_ORDER_FILING]
+      })
+
+      it('is Resume with a delete menu for a migrated base company', () => {
+        setNewFeatures(['migrated-court-order'])
+        setBusiness('BC1234567', 'BC')
+
+        const button = draftButton()
+
+        expect(button.actionFn).toBe(doResumeFiling)
+        expect(button.disabled).toBe(false)
+        expect(button.menus).toHaveLength(1)
+      })
+
+      it('is delete only when the migration flag is off', () => {
+        setBusiness('BC1234567', 'BC')
+
+        const button = draftButton()
+
+        expect(button.actionFn).toBeUndefined()
+        expect(button.openDialog).toBe(true)
+      })
+
+      it('is absent without the court order permission', () => {
+        mockAuthorizedActions.value = []
+        setNewFeatures(['migrated-court-order'])
+        setBusiness('BC1234567', 'BC')
+
+        expect(draftButton()).toBeUndefined()
+      })
     })
   })
 })

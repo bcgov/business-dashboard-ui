@@ -17,6 +17,7 @@ export const isStaffTodo = (item: TodoItemI | TaskApiHeaderI): boolean => {
     item.name === FilingTypes.CONTINUATION_OUT ||
     item.name === FilingTypes.CONVERSION ||
     item.name === FilingTypes.CORRECTION ||
+    item.name === FilingTypes.COURT_ORDER ||
     item.name === FilingTypes.RESTORATION ||
     item.name === FilingTypes.NOTICE_OF_WITHDRAWAL
 }
