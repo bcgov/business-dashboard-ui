@@ -25,7 +25,7 @@ context('TODOs -> Transition Application Todo Task', () => {
         .find('[data-cy="todoItem-header-annualReport"]')
         .should('have.length', 1).as('todoItemAR')
 
-      // verify title, subtitle, and the checkbox for both exist
+      // verify title and checkbox for transition; title for AR
       cy.get('@todoItemTransition')
         .find('[data-cy="todoItem-label-transition"]')
         .should('exist')
@@ -43,7 +43,7 @@ context('TODOs -> Transition Application Todo Task', () => {
         .should('exist')
         .within(() => {
           cy.contains(`File ${arYear} Annual Report`)
-          cy.get('[data-cy="todo-checkbox"]').should('exist')
+          cy.get('[data-cy="todo-checkbox"]').should('not.exist')
         })
 
       // verify action button exists for transition

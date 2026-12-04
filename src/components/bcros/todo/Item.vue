@@ -245,6 +245,15 @@ const clearCancelPaymentErrors = (): void => {
             />
             {{ item.title }}
           </div>
+
+          <!-- BEN/BC/CC/ULC and CBEN/C/CCC/CUL annual report: due date inline after the title -->
+          <template v-if="item.showDueDate">
+            <span class="self-stretch border-l border-gray-300 mx-3 my-1" aria-hidden="true" />
+            <span class="text-base" :data-cy="'todoItem-dueDate-' + name">
+              {{ $t('text.general.due') }}: {{ item.dueDate }}
+            </span>
+          </template>
+
           <UButton
             v-if="item.expansionContent"
             variant="ghost"
@@ -286,6 +295,13 @@ const clearCancelPaymentErrors = (): void => {
           <span v-if="item.subtitle">
             {{ item.subtitle }}
           </span>
+          <p
+            v-if="item.description"
+            class="mt-1"
+            :data-cy="'todoItem-description-' + name"
+          >
+            {{ item.description }}
+          </p>
           <BcrosTodoContentNotInGoodStanding
             v-if="item.content === TodoContentE.ALTERING_TO_BEN"
             class="mt-4"
@@ -349,10 +365,6 @@ const clearCancelPaymentErrors = (): void => {
         class="flex flex-col align-end p-1"
         :data-cy="'todoItemActions-' + name"
       >
-        <!-- special case for BEN/BC/CC/ULC and CBEN/C/CCC/CUL annual report: show due date -->
-        <div v-if="item.showDueDate" class="pb-5 text-end">
-          {{ $t('text.general.due') }}: {{ item.dueDate }}
-        </div>
         <div
           v-if="item.actionButton"
           :data-cy="'actionButton-' + name"

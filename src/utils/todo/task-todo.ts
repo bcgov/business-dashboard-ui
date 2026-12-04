@@ -34,6 +34,16 @@ export const buildTodo = (task: TaskI) : TodoItemI | null => {
   return newTodo
 }
 
+/** Returns the year of the closest earlier AR in the current task list, or null if there is none. */
+const getPreviousArYear = (arFilingYear: number): number | null => {
+  const tasks = useBcrosTodos().tasks?.tasks ?? []
+  const years = tasks
+    .map(t => t.task?.todo?.header)
+    .filter(h => h?.name === FilingTypes.ANNUAL_REPORT && h.ARFilingYear < arFilingYear)
+    .map(h => h.ARFilingYear)
+  return years.length ? Math.max(...years) : null
+}
+
 /** Loads a NEW Annual Report todo. */
 const loadAnnualReportTodo = (task: TaskI) : TodoItemI | null => {
   const t = useNuxtApp().$i18n.t
@@ -49,6 +59,7 @@ const loadAnnualReportTodo = (task: TaskI) : TodoItemI | null => {
   if (business && header) {
     const ARFilingYear = header.ARFilingYear
 
+    // non-base companies (eg, coops) keep the existing subtitle
     const subtitle = (task.enabled && !isBaseCompany.value)
       ? `(${t('text.todoItem.annualReport.subtitle')})`
       : null
@@ -58,25 +69,19 @@ const loadAnnualReportTodo = (task: TaskI) : TodoItemI | null => {
     // NB: for Competent Authority, the isAllowed() always return false so the actionButton remains disabled
     const actionButtonDisabled = !enabled || !business.isAllowed(AllowableActionE.ANNUAL_REPORT)
 
-    // NB: the logic for showCheckbox and showDueDate is almost the same
-    // except for checking the BUSINESS_ID in the sessionStorage. We don't have BUSINESS_ID in sessionStorage
-    // - Should we check for the identifier of the current business?
-    // - or should we combine the two variables?
-    const showCheckbox =
-      // sessionStorage.getItem('BUSINESS_ID') &&
-      business.currentBusiness.identifier &&
-      enabled &&
-      isBaseCompany.value &&
-      header.status === FilingStatusE.NEW &&
-      header.name === FilingTypes.ANNUAL_REPORT
-
+    // base companies show the due date inline for every NEW AR todo, including disabled ones
     const showDueDate =
-      enabled &&
       isBaseCompany.value &&
       header.status === FilingStatusE.NEW &&
       header.name === FilingTypes.ANNUAL_REPORT
 
-    const checkboxDisabled = !business.isAllowed(AllowableActionE.ANNUAL_REPORT)
+    // base companies: explain why a later AR is disabled
+    const previousArYear = (!task.enabled && isBaseCompany.value)
+      ? getPreviousArYear(ARFilingYear)
+      : null
+    const description = previousArYear
+      ? t('text.todoItem.annualReport.availableAfter').replace('AR_YEAR', String(previousArYear))
+      : null
 
     const newTodo: TodoItemI = {
       uiUuid: UUIDv4(),
@@ -84,12 +89,9 @@ const loadAnnualReportTodo = (task: TaskI) : TodoItemI | null => {
       name: FilingTypes.ANNUAL_REPORT,
       title: `${t('text.todoItem.annualReport.title').replace('AR_YEAR', String(ARFilingYear))}`,
       draftTitle: null,
-      checkboxTextPath: 'text.todoItem.annualReport.verify',
       subtitle,
-      showCheckbox,
+      description,
       showDueDate,
-      checkboxDisabled,
-      checkboxLabel: t('text.todoItem.annualReport.checkbox'),
       ARFilingYear,
       // NB: get min/max AR dates from header object (not business object)
       // same as loading a draft AR
@@ -99,7 +101,7 @@ const loadAnnualReportTodo = (task: TaskI) : TodoItemI | null => {
       enabled,
       order: task.order,
       nextArDate: dateToString(apiToDate(todo.business.nextAnnualReport), 'YYYY-MM-DD'), // BEN/BC/CC/ULC and CBEN/C/CCC/CUL only
-      dueDate: formatToMonthDayYear(header.arMaxDate)
+      dueDate: formatToMonthDayYear(header.arDueDate, true)
     }
 
     if (header.status === FilingStatusE.NEW) {

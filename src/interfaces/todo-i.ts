@@ -22,7 +22,8 @@ export interface TodoItemI {
   order: number
   status: string
   title: string
-  subtitle?: string // Todo ARs and Draft IAs only
+  subtitle?: string // Todo ARs (non-base companies) and Draft IAs only
+  description?: string // Todo ARs (base companies) only: why the todo is disabled
   content?: TodoContentE,
   showCheckbox?: boolean
   showDueDate?: boolean
@@ -48,7 +49,7 @@ export interface TodoItemI {
 
   // BCOMP ARs only
   nextArDate?: string // YYYY-MM-DD
-  dueDate?: string // eg, "Apr 9, 2021"
+  dueDate?: string // eg, "April 9, 2021"
 
   // corrections only
   comment?: string

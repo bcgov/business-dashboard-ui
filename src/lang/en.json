@@ -368,9 +368,8 @@
       "annualReport": {
         "title": "File AR_YEAR Annual Report",
         "draftTitle": "AR_YEAR Annual Report",
-        "verify": "Verify your Office Address and Current Directors before filing your Annual Report.",
         "subtitle": "including Address and/or Director Change",
-        "checkbox": "All information about the Office Addresses and Current Directors is correct."
+        "availableAfter": "Available after your AR_YEAR Annual Report is filed.",
       },
       "addressChange": {
         "title": "File Address Change",
