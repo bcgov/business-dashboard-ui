@@ -41,6 +41,7 @@
             "ARFilingYear": 2024,
             "arMaxDate": "2024-07-17",
             "arMinDate": "2024-06-27",
+            "arDueDate": "2024-08-26",
             "name": "annualReport",
             "status": "NEW"
           }

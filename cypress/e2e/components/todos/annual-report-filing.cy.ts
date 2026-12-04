@@ -1,10 +1,20 @@
 context('TODOs -> Annual Report Todo Task', () => {
+  const formatDueDate = (date: string) => {
+    const [year, month, day] = date.split('-').map(Number)
+    return new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    }).format(new Date(year, month - 1, day))
+  }
+
   it('Annual report filing to-do item is rendered and working as expected', () => {
     cy.visitBusinessDashFor('businessInfo/ben/active.json', undefined, false, false, 'taskAR.json')
 
     cy.fixture('todos/taskAR.json').then((afrMockResponse) => {
       const identifier = afrMockResponse.tasks[0].task.todo.business.identifier
       const arYear = afrMockResponse.tasks[0].task.todo.header.ARFilingYear
+      const arDueDate = formatDueDate(afrMockResponse.tasks[0].task.todo.header.arDueDate)
 
       cy.get('[data-cy="header_todo"]')
         .should('exist')
@@ -28,7 +38,7 @@ context('TODOs -> Annual Report Todo Task', () => {
           cy.contains(`File ${arYear} Annual Report`)
           cy.get('[data-cy="todoItem-dueDate-annualReport"]')
             .should('exist')
-            .and('contain.text', 'Due: ')
+            .and('contain.text', `Due: ${arDueDate}`)
           cy.contains('Verify your Office Address and Current Directors before filing your Annual Report.')
             .should('not.exist')
           cy.get('[data-cy="todo-checkbox"]').should('not.exist')
@@ -60,6 +70,8 @@ context('TODOs -> Annual Report Todo Task', () => {
     cy.fixture('todos/taskTwoARs.json').then((mockResponse) => {
       const firstYear = mockResponse.tasks[0].task.todo.header.ARFilingYear
       const secondYear = mockResponse.tasks[1].task.todo.header.ARFilingYear
+      const firstDueDate = formatDueDate(mockResponse.tasks[0].task.todo.header.arDueDate)
+      const secondDueDate = formatDueDate(mockResponse.tasks[1].task.todo.header.arDueDate)
 
       cy.get('[data-cy="header_todo"]')
         .should('exist')
@@ -76,7 +88,7 @@ context('TODOs -> Annual Report Todo Task', () => {
           cy.contains(`File ${firstYear} Annual Report`)
           cy.get('[data-cy="todoItem-dueDate-annualReport"]')
             .should('exist')
-            .and('contain.text', 'Due: ')
+            .and('contain.text', `Due: ${firstDueDate}`)
           cy.get('[data-cy="todoItem-description-annualReport"]').should('not.exist')
           cy.get('[data-cy="todo-checkbox"]').should('not.exist')
         })
@@ -92,7 +104,7 @@ context('TODOs -> Annual Report Todo Task', () => {
           cy.contains(`File ${secondYear} Annual Report`)
           cy.get('[data-cy="todoItem-dueDate-annualReport"]')
             .should('exist')
-            .and('contain.text', 'Due: ')
+            .and('contain.text', `Due: ${secondDueDate}`)
           cy.get('[data-cy="todoItem-description-annualReport"]')
             .should('have.text', `Available after your ${firstYear} Annual Report is filed.`)
           cy.get('[data-cy="todo-checkbox"]').should('not.exist')
@@ -110,7 +122,6 @@ context('TODOs -> Annual Report Todo Task', () => {
     cy.visitBusinessDashFor('businessInfo/ben/active.json', undefined, false, false, 'taskAR.json')
 
     cy.intercept('GET', '**/annual-report/**').as('getCorpsAnnualReport')
-    cy.get('[data-cy="todo-checkbox"]').click()
     cy.get('[data-cy="todoItemActions-annualReport"]').find('button')
       .click()
       .wait('@getCorpsAnnualReport')
