@@ -31,8 +31,9 @@ const arTask = (year: number, enabled: boolean, order: number) => ({
         name: FilingTypes.ANNUAL_REPORT,
         status: 'NEW',
         ARFilingYear: year,
-        arMinDate: `${year}-01-01`,
-        arMaxDate: `${year}-03-15`
+        arMinDate: `${year}-11-22`,
+        arMaxDate: `${year}-12-03`,
+        arDueDate: `${year + 1}-01-21`
       }
     }
   }
@@ -68,7 +69,7 @@ describe('Annual Report todo (base company)', () => {
     expect(todo.showCheckbox).toBeFalsy()
     expect(todo.checkboxLabel).toBeUndefined()
     expect(todo.showDueDate).toBe(true)
-    expect(todo.dueDate).toBe('March 15, 2025')
+    expect(todo.dueDate).toBe('January 21, 2026')
     expect(todo.description).toBeNull()
     expect(todo.actionButton.disabled).toBe(false)
   })
@@ -76,7 +77,7 @@ describe('Annual Report todo (base company)', () => {
   it('shows the due date, a description and a disabled button for later ARs', () => {
     const todo = buildTodo(tasks[1])
     expect(todo.showDueDate).toBe(true)
-    expect(todo.dueDate).toBe('March 15, 2026')
+    expect(todo.dueDate).toBe('January 21, 2027')
     expect(todo.description).toBe('Available after your 2025 Annual Report is filed.')
     expect(todo.actionButton.disabled).toBe(true)
   })

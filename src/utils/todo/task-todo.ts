@@ -101,7 +101,7 @@ const loadAnnualReportTodo = (task: TaskI) : TodoItemI | null => {
       enabled,
       order: task.order,
       nextArDate: dateToString(apiToDate(todo.business.nextAnnualReport), 'YYYY-MM-DD'), // BEN/BC/CC/ULC and CBEN/C/CCC/CUL only
-      dueDate: formatToMonthDayYear(header.arMaxDate, true)
+      dueDate: formatToMonthDayYear(header.arDueDate, true)
     }
 
     if (header.status === FilingStatusE.NEW) {

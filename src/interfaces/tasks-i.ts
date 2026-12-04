@@ -8,6 +8,7 @@ export interface TaskApiHeaderI {
   ARFilingYear?: number // ARs only
   arMaxDate?: string // ARs only
   arMinDate?: string // ARs only
+  arDueDate?: string // ARs only
   availableOnPaperOnly?: boolean // non-tasks only
   certifiedBy: string // FUTURE: is this obsolete?
   comments: any[]
