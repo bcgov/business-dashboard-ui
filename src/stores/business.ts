@@ -192,7 +192,7 @@ export const useBcrosBusiness = defineStore('bcros/business', () => {
 
     if (!businessCached || force) {
       fetchBusinessComments(identifier)
-      // just redirected from a completed bootstrap filing: auth's affiliation may lag the filer, so retry a 401
+      // just redirected from a completed bootstrap filing: auth's affiliation may lag the filer, so retry a 401 or 403
       const fetchOptions = useRoute().query[BOOTSTRAP_QUERY] ? BOOTSTRAP_AFFILIATION_RETRY : {}
       currentBusiness.value = await getBusinessDetails(identifier, undefined, false, fetchOptions) || {} as BusinessI
 

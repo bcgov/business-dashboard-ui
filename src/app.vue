@@ -45,19 +45,7 @@ const handleError = (error: ErrorI) => {
     case ErrorCategoryE.ACCOUNT_ACCESS:
       errorInfo.value = getAuthAccessError()
       if (error.statusCode === StatusCodes.UNAUTHORIZED) {
-        errorInfo.value.title = t('text.dialog.error.loadBusinessFetchError.title.accessRestricted')
-        errorInfo.value.text = t('text.dialog.error.loadBusinessFetchError.text.accessRestricted')
-        errorInfo.value.alertIcon = true
-        errorInfo.value.hideClose = true
-        errorInfo.value.buttons = [{
-          text: t('button.dialog.goToBRD'),
-          slotId: 'ok',
-          color: 'primary',
-          onClickClose: true,
-          onClick: () => {
-            useBcrosNavigate().goToBcrosDashboard()
-          }
-        }]
+        errorInfo.value = getAccessRestrictedError()
       } else {
         errorInfo.value.text = 'We are unable to determine your account access at this ' +
           'time. Please try again later.'
@@ -74,7 +62,11 @@ const handleError = (error: ErrorI) => {
         errorInfo.value.alertIcon = true
         errorContactInfo.value = false
       } else if (error.statusCode === StatusCodes.UNAUTHORIZED) {
+        // 401 means the login is no longer valid; a logged in user without access to the business gets a 403
         errorInfo.value = getSessionExpiredError()
+      } else if (error.statusCode === StatusCodes.FORBIDDEN) {
+        errorInfo.value = getAccessRestrictedError()
+        errorContactInfo.value = false
       } else if (error.statusCode === StatusCodes.INTERNAL_SERVER_ERROR) {
         errorInfo.value = getPageNotFoundError()
         errorInfo.value.title = t('text.dialog.error.loadBusinessFetchError.title.pageNotFound')
