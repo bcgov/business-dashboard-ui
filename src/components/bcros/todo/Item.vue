@@ -37,6 +37,11 @@ const displayName = computed(() => {
   return filingTypeToName(prop.item.name, null, prop.item.filingSubType, prop.item.status as FilingStatusE)
 })
 
+/** True when the item shows more than a title row, in which case keep top alignment. */
+const hasSecondaryContent = computed(() =>
+  !!(prop.item.subtitle || prop.item.description || prop.item.content || prop.item.showCheckbox)
+)
+
 // dialog options config
 const confirmDeleteDraft: DialogOptionsI = {
   title: t('text.dialog.confirmDeleteDraft.title'),
@@ -204,7 +209,7 @@ const clearCancelPaymentErrors = (): void => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-0 w-full">
+  <div class="flex flex-col gap-0 w-full bg-white rounded overflow-hidden">
     <!-- confirm dialog -->
     <BcrosDialog
       attach="#todoList"
@@ -231,7 +236,10 @@ const clearCancelPaymentErrors = (): void => {
 
     <div
       class="flex flex-row justify-between px-6 py-5 text-sm"
-      :class="useErrorStyle(item) ? 'border-0 border-t-2 border-t-red-600' : ''"
+      :class="[
+        useErrorStyle(item) ? 'border-0 border-t-2 border-t-red-600' : '',
+        hasSecondaryContent ? '' : 'items-center'
+      ]"
       :data-cy="'todoItem-header-' + name"
     >
       <div :data-cy="'todoItem-label-' + name">
@@ -258,8 +266,11 @@ const clearCancelPaymentErrors = (): void => {
             v-if="item.expansionContent"
             variant="ghost"
             leading-icon="i-mdi-information-outline"
-            class="-mt-1 h-8"
-            :class="useErrorStyle(item) ? 'text-red-600 hover:bg-red-100' : ''"
+            class="h-8"
+            :class="[
+              hasSecondaryContent ? '-mt-1' : '',
+              useErrorStyle(item) ? 'text-red-600 hover:bg-red-100' : ''
+            ]"
             :data-cy="'todoItem-showMore-' + name"
             :ui="{
               icon: {base: 'ml-3'}
