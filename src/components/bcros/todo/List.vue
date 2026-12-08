@@ -64,7 +64,7 @@ const expand = (index: number, expanded: boolean) => {
     />
     <div
       id="todoList"
-      class="flex flex-col bg-white rounded overflow-hidden"
+      class="flex flex-col gap-1.5 bg-gray-100"
       data-cy="todoItemList"
     >
       <!-- error dialog (fetching affiliation request) -->
@@ -90,7 +90,6 @@ const expand = (index: number, expanded: boolean) => {
           v-for="(todoItem, index) in todos"
           :key="todoItem.uiUuid"
           :item="todoItem"
-          :class="index !== todos.length-1 ? 'border-b border-gray-400' : ''"
           :expanded="isExpandedInternal[index] || false"
           data-cy="todoItem"
           @expand="expand(index, $event)"
