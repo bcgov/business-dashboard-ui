@@ -180,7 +180,7 @@ const loadBusinessInfo = async (force = false) => {
 
       // the filing is complete and the business exists: go straight to it, the same as the
       // Retrieve Business Information button, and keep the spinner up until the new page loads.
-      // The query marker makes the business load retry a 401 while auth catches up to the filer.
+      // The query marker makes the business load retry a 401 or 403 while auth catches up to the filer.
       if (bootstrapCompletedBusinessIdentifier.value) {
         ui.trackUiLoadingStart('bootstrapRedirect')
         reloadWithIdentifier(bootstrapCompletedBusinessIdentifier.value, { [BOOTSTRAP_QUERY]: identifier })

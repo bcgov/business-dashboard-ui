@@ -10,9 +10,10 @@ const filingTypeToName = useFilingTypeToName().filingTypeToName
 
 /**
  * ofetch retry for the temp dashboard's filing fetch and the business fetch right after its redirect:
- * auth's affiliation lags the LEAR commit when a bootstrap filing completes.
+ * auth's affiliation lags the LEAR commit when a bootstrap filing completes, so LEAR refuses the
+ * caller for a moment (403 for a logged in user without access, 401 from LEAR versions before that).
  */
-export const BOOTSTRAP_AFFILIATION_RETRY = { retry: 3, retryDelay: 1500, retryStatusCodes: [401] }
+export const BOOTSTRAP_AFFILIATION_RETRY = { retry: 3, retryDelay: 1500, retryStatusCodes: [401, 403] }
 /** Query param set when the dashboard redirects from a completed bootstrap filing to its business. */
 export const BOOTSTRAP_QUERY = 'bootstrap'
 
