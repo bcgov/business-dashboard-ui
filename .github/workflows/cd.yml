@@ -1,9 +1,7 @@
 name: Business Dash CD
 
+# Manual only: deprecated, bcgov/business-ui (web/business-dashboard) deploys to dev on merge
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
     inputs:
       environment:
