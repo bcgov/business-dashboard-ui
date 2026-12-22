@@ -1,5 +1,7 @@
 # business-dashboard-ui
 
+> **Deprecated.** The business dashboard now lives in the business-ui monorepo: [bcgov/business-ui — web/business-dashboard](https://github.com/bcgov/business-ui/tree/main/web/business-dashboard). New work goes there. Merges to this repo no longer deploy automatically.
+
 Contains business filing ledger, addresses, people, documents, and launch points for new filings
 
 # Nuxt 3 Minimal Starter
